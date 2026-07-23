@@ -1,4 +1,5 @@
 import { heroes } from "./characters";
+import { enemies } from "./characters";
 
 //const app = document.querySelector("#app");
 
@@ -63,12 +64,58 @@ export const screens = {
     `;
   },
 
-  battle: () => `
+  battle: (state) => {
+    const player = state.player;
+    const enemy = state.currentOpponent;
+    const playerHpPercent = (player.currentHp / player.maxHp) * 100;
+    const enemyHpPercent = (enemy.currentHp / enemy.maxHp) * 100;
+
+    return `
     <div class="screen battle-screen">
-      <h2>May the Force be with you!</h2>
+      <div class="arena">
+        <div class="fighter player-side">
+          <h3>${player.name}</h3>
+          <img src="src/assets/images/${player.avatarUrl}" alt="player">
+          <div class="hp-bar-container">
+            <div class="hp-bar" style="width: ${playerHpPercent}%"></div>
+            <span class="hp-txt">${player.currentHp} / ${player.maxHp} HP</span>
+          </div>
+        </div>
+        <div class="vs-label">VS</div>
+        <div class="fighter enemy-side">
+          <h3>${enemy.name}</h3>
+          <img src="src/assets/images/${enemy.avatarUrl}" alt="enemy">
+          <div class="hp-bar-container">
+            <div class="hp-bar" style="width: ${enemyHpPercent}%"></div>
+            <span class="hp-txt">${enemy.currentHp} / ${enemy.maxHp} HP</span>
+          </div>
+        </div>
+      </div>
+      <div class="battle-controls">
+        <div class="zones">
+          <h4>Select Attack Zone</h4>
+          <label class="zone-item"><input type="radio" name="attack-zone" value="head" required> Head</label>
+          <label class="zone-item"><input type="radio" name="attack-zone" value="neck" required> Head</label>
+          <label class="zone-item"><input type="radio" name="attack-zone" value="chest" required> Head</label>
+          <label class="zone-item"><input type="radio" name="attack-zone" value="belly" required> Head</label>
+          <label class="zone-item"><input type="radio" name="attack-zone" value="legs" required> Head</label>
+        </div>
+        <div class="zones">
+          <h4>Select Defense Zones</h4>
+          <label class="zone-item"><input type="radio" name="defense-zone" value="head" required> Head</label>
+          <label class="zone-item"><input type="radio" name="defense-zone" value="neck" required> Head</label>
+          <label class="zone-item"><input type="radio" name="defense-zone" value="chest" required> Head</label>
+          <label class="zone-item"><input type="radio" name="defense-zone" value="belly" required> Head</label>
+          <label class="zone-item"><input type="radio" name="defense-zone" value="legs" required> Head</label>
+        </div>
+      </div>
       <div class="battle-actions">
         <button type="button" class="btn" id="fight-btn">Fight!</button>
       </div>
+      <div class="battle-log" id="battle-log">
+        <p class="log-placeholder">The battle has began... May the Force be with you!</p>
+      </div>
     </div>
-  `,
+  `;
+  },
 };

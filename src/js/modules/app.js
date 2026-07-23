@@ -1,4 +1,5 @@
 import { screens } from "./screens";
+import { enemies } from "./characters";
 
 export class GameScreens {
   static registration = "registration";
@@ -16,8 +17,11 @@ export class GameApp {
       avatarUrl: "default-avatar.webp",
       wins: 0,
       losses: 0,
+      maxHp: 100,
+      currentHp: 100,
     };
 
+    this.currentOpponent = null;
     this.currentScreen = GameScreens.registration;
 
     this.transitions = {
@@ -74,12 +78,18 @@ export class GameApp {
         </div>
       `;
 
+      const navHomeBtn = document.querySelector("#nav-home-btn");
+      const navSettingsBtn = document.querySelector("#nav-settings-btn");
+
       this.appContainer.prepend(nav);
 
-      document.querySelector("#nav-home-btn").onclick = () =>
+      navHomeBtn.addEventListener("click", () => {
         this.dispatch("go_home");
-      document.querySelector("#nav-settings-btn").onclick = () =>
+      });
+
+      navSettingsBtn.addEventListener("click", () => {
         this.dispatch("go_settings");
+      });
     }
 
     if (this.currentScreen === GameScreens.registration) {
@@ -110,9 +120,24 @@ export class GameApp {
     }
 
     if (this.currentScreen === GameScreens.home) {
-      document.querySelector("#start-battle-btn").onclick = () => {
+      const startBattleBtn = document.querySelector("#start-battle-btn");
+      startBattleBtn.addEventListener("click", () => {
+        const randomIndex = Math.floor(Math.random() * enemies.length);
+        const selectedEnemy = enemies[randomIndex];
+
+        this.currentOpponent = {
+          name: selectedEnemy.name,
+          avatarUrl: selectedEnemy.avatarUrl,
+          currentHp: selectedEnemy.maxHp,
+          maxHp: selectedEnemy.maxHp,
+          attackPower: selectedEnemy.attackPower,
+          defensePower: selectedEnemy.defensePower,
+        };
+
+        this.player.currentHp = this.player.maxHp;
+
         this.dispatch("start_battle");
-      };
+      });
     }
 
     if (this.currentScreen === GameScreens.settings) {

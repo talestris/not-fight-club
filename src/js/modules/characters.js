@@ -1,13 +1,13 @@
 export class Character {
-  constructor(name, role, avatarUrl, sound) {
+  constructor(name, role, avatarUrl, sound, attackPower, defensePower) {
     this.name = name;
     this.role = role;
     this.avatarUrl = avatarUrl;
     this.sound = sound;
     this.maxHp = 100;
     this.currentHp = 100;
-    this.wins = 0;
-    this.losses = 0;
+    this.attackPower = attackPower;
+    this.defensePower = defensePower;
   }
   //methods
 }
