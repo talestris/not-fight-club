@@ -21,13 +21,22 @@ export class GameApp {
     this.currentScreen = GameScreens.registration;
 
     this.transitions = {
-      [GameScreens.registration]: { submit_name: GameScreens.home },
+      [GameScreens.registration]: { submit_name: GameScreens.settings },
       [GameScreens.home]: {
         go_settings: GameScreens.settings,
         start_battle: GameScreens.battle,
+        go_home: GameScreens.home,
       },
-      [GameScreens.settings]: { save_settings: GameScreens.home },
-      [GameScreens.battle]: { exit_battle: GameScreens.home },
+      [GameScreens.settings]: {
+        save_settings: GameScreens.home,
+        go_home: GameScreens.home,
+        start_battle: GameScreens.battle,
+      },
+      [GameScreens.battle]: {
+        exit_battle: GameScreens.home,
+        go_home: GameScreens.home,
+        go_settings: GameScreens.settings,
+      },
     };
   }
 
@@ -51,8 +60,45 @@ export class GameApp {
     }
   }
 
+  initNavigation() {
+    let nav = document.querySelector("#global-nav");
+
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.id = "global-nav";
+      nav.className = "menu";
+      nav.innerHTML = `
+        <div class="menu-btns">
+          <button type="button" id="nav-home-btn" class="btn">Home</button>
+          <button type="button" id="nav-settings-btn" class="btn">Settings</button>
+        </div>
+      `;
+
+      this.appContainer.prepend(nav);
+
+      document.querySelector("#nav-home-btn").onclick = () =>
+        this.dispatch("go_home");
+      document.querySelector("#nav-settings-btn").onclick = () =>
+        this.dispatch("go_settings");
+    }
+
+    if (this.currentScreen === GameScreens.registration) {
+      nav.style.display = "none";
+    } else {
+      nav.style.display = "flex";
+    }
+  }
+
   render() {
-    this.appContainer.innerHTML = screens[this.currentScreen](this);
+    let screenContainer = document.querySelector("#screen-content");
+
+    if (!screenContainer) {
+      screenContainer = document.createElement("div");
+      screenContainer.id = "screen-content";
+      this.appContainer.appendChild(screenContainer);
+    }
+
+    screenContainer.innerHTML = screens[this.currentScreen](this);
 
     if (this.currentScreen === GameScreens.registration) {
       const form = document.querySelector("#reg-form");
@@ -64,17 +110,28 @@ export class GameApp {
     }
 
     if (this.currentScreen === GameScreens.home) {
-      document.querySelector("#settings-btn").onclick = () => {
-        this.dispatch("go_settings");
+      document.querySelector("#start-battle-btn").onclick = () => {
+        this.dispatch("start_battle");
       };
     }
 
     if (this.currentScreen === GameScreens.settings) {
-      document.querySelector("#fight-btn").onclick = () =>
-        this.dispatch("start_battle");
+      const form = document.querySelector("#rename-form");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const newName = document.querySelector("#rename").value;
+        const selectedAvatar = document.querySelector(
+          'input[name="player-avatar"]:checked',
+        ).value;
+        this.dispatch("save_settings", {
+          playerName: newName,
+          avatarUrl: selectedAvatar,
+        });
+      });
     }
 
     if (this.currentScreen === GameScreens.battle) {
+      document.querySelector;
     }
   }
 }

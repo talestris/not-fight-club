@@ -1,4 +1,6 @@
-const app = document.querySelector("#app");
+import { heroes } from "./characters";
+
+//const app = document.querySelector("#app");
 
 export const screens = {
   registration: () => `
@@ -7,7 +9,7 @@ export const screens = {
       <form class="form reg-form" id="reg-form">
         <label for="username">Choose your name:</label>
         <input type="text" id="username" placeholder="Leia Organa" required maxlength="20">
-        <button type="submit" class="btn start-btn">Start the game</button>
+        <button type="submit" class="btn start-btn">Next: Choose your avatar</button>
       </form>
     </div>
 `,
@@ -15,32 +17,58 @@ export const screens = {
   home: (state) => `
     <div class="screen home-screen">
       <h2>Rebel Command Center</h2>
-      <p class="welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
-      <nav class="menu">
-        <div class="menu-btns">
-          <button id="home-btn" class="btn">Home</button>
-          <button id="profile-btn" class="btn">Profile</button>
-          <button id="settings-btn" class="btn">Settings</button>
-        </div>
-      </nav>
+      <div class="player-profile">
+        <img class="menu-avatar" alt="avatar" src="src/assets/images/${state.player.avatarUrl}">
+        <p class="welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
+      </div>
+      <div class="player-stats">
+        <p class="text">Wins: ${state.player.wins} | Losses: ${state.player.losses}</p>
+      </div>
+      <div class="main-actions">
+        <button type="button" id="start-battle-button" class="btn action-btn">Start the battle!</button>
+      </div>
     </div>
   `,
+
+  settings: (state) => {
+    const avatarsHtml = heroes
+      .map((hero) => {
+        const isChecked =
+          state.player.avatarUrl === hero.avatarUrl ? "checked" : "";
+        return `
+          <label class="avatar-option">
+            <input type="radio" name="player-avatar" value="${hero.avatarUrl}" ${isChecked} required>
+            <div class="avatar-card">
+              <img src="src/assets/images/${hero.avatarUrl}" alt="${hero.name}">
+              <span class="text">${hero.name}</span>
+            </div>
+          </label>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="screen settings-screen">
+        <h2>Character profile configuration</h2>
+        <form class="form rename-form" id="rename-form">
+          <div class="input-group">
+            <label for="rename">Your name:</label>
+            <input type="text" id="rename" value="${state.player.name}" required maxlength="20">
+          </div>
+          <h3>Choose your avatar:</h3>
+          <div class="avatars">${avatarsHtml}</div>
+          <button type="submit" class="btn rename-btn">Save Profile</button>
+        </form>
+      </div>
+    `;
+  },
 
   battle: () => `
     <div class="screen battle-screen">
       <h2>May the Force be with you!</h2>
-      <button type="button" class="btn" id="fight-btn">Fight!</button>
+      <div class="battle-actions">
+        <button type="button" class="btn" id="fight-btn">Fight!</button>
+      </div>
     </div>
   `,
-
-  settings: () => `
-    <div class="screen settings-screen">
-      <h2>Here you can change the character's name</h2>
-      <form class="form rename-form" id="rename-form">
-        <label for="rename">Change the name:</label>
-        <input type="text" id="rename" required maxlength="20">
-        <button type="submit" class="btn rename-btn">Enter</button>
-      </form>
-    </div>
-`,
 };
