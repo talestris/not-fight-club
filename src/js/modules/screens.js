@@ -10,7 +10,7 @@ export const screens = {
       <form class="form reg-form" id="reg-form">
         <label for="username">Choose your name:</label>
         <input type="text" id="username" placeholder="Leia Organa" required maxlength="20">
-        <button type="submit" class="btn start-btn">Next: Choose your avatar</button>
+        <button type="submit" class="btn start-btn">Welcome to Galaxy</button>
       </form>
     </div>
 `,
@@ -31,7 +31,7 @@ export const screens = {
     </div>
   `,
 
-  settings: (state) => {
+  character: (state) => {
     const avatarsHtml = heroes
       .map((hero) => {
         const isChecked =
@@ -47,10 +47,20 @@ export const screens = {
         `;
       })
       .join("");
-
     return `
+      <div class="screen character-screen">
+        <h2>Choose your avatar</h2>
+        <form class="form avatar-form" id="avatar-form">
+          <div class="avatars">${avatarsHtml}</div>
+          <button type="submit" class="btn save-btn">Save Avatar</button>
+        </form>
+      </div>
+    `;
+  },
+
+  settings: (state) => `
       <div class="screen settings-screen">
-        <h2>Character profile configuration</h2>
+        <h2>Profile configuration</h2>
         <form class="form rename-form" id="rename-form">
           <div class="input-group">
             <label for="rename">Your name:</label>
@@ -61,14 +71,35 @@ export const screens = {
           <button type="submit" class="btn rename-btn">Save Profile</button>
         </form>
       </div>
-    `;
-  },
+    `,
 
   battle: (state) => {
     const player = state.player;
     const enemy = state.currentOpponent;
     const playerHpPercent = (player.currentHp / player.maxHp) * 100;
     const enemyHpPercent = (enemy.currentHp / enemy.maxHp) * 100;
+
+    const logsHtml =
+      state.battleLogData.length === 0
+        ? `<p class="log-placeholder">The battle has began... May the Force be with you!</p>`
+        : state.battleLogData
+            .map((log) => {
+              let statusText = "";
+              if (log.isCrit)
+                statusText = `<span lass="log-crit">CRITICAL DAMAGE!</span>`;
+              else if (log.isBlocked)
+                statusText = `<span class="log-blocked">(BLOCKED)</span>`;
+
+              return `
+              <div class="log-entry ${log.isPlayer ? "player-action" : "enemy-action"}">
+                <span class="log-who">${log.who}</span> attacked
+                <span class="log-whom">${log.whom}</span> in the
+                <span class="log-zone">[${log.zone.toUpperCase()}]</span>.
+                Dealt <span class="log-damage">${log.damage} DMG</span> ${statusText}
+              </div>
+            `;
+            })
+            .join("");
 
     return `
     <div class="screen battle-screen">
@@ -93,7 +124,7 @@ export const screens = {
       </div>
       <div class="battle-controls">
         <div class="zones">
-          <h4>Select Attack Zone</h4>
+          <h4>Select 1 Attack Zone</h4>
           <label class="zone-item"><input type="radio" name="attack-zone" value="head" required> Head</label>
           <label class="zone-item"><input type="radio" name="attack-zone" value="neck" required> Head</label>
           <label class="zone-item"><input type="radio" name="attack-zone" value="chest" required> Head</label>
@@ -101,19 +132,19 @@ export const screens = {
           <label class="zone-item"><input type="radio" name="attack-zone" value="legs" required> Head</label>
         </div>
         <div class="zones">
-          <h4>Select Defense Zones</h4>
-          <label class="zone-item"><input type="radio" name="defense-zone" value="head" required> Head</label>
-          <label class="zone-item"><input type="radio" name="defense-zone" value="neck" required> Head</label>
-          <label class="zone-item"><input type="radio" name="defense-zone" value="chest" required> Head</label>
-          <label class="zone-item"><input type="radio" name="defense-zone" value="belly" required> Head</label>
-          <label class="zone-item"><input type="radio" name="defense-zone" value="legs" required> Head</label>
+          <h4>Select 2 Defense Zones</h4>
+          <label class="zone-item"><input type="checkbox" name="defense-zone" value="head" required> Head</label>
+          <label class="zone-item"><input type="checkbox" name="defense-zone" value="neck" required> Head</label>
+          <label class="zone-item"><input type="checkbox" name="defense-zone" value="chest" required> Head</label>
+          <label class="zone-item"><input type="checkbox" name="defense-zone" value="belly" required> Head</label>
+          <label class="zone-item"><input type="checkbox" name="defense-zone" value="legs" required> Head</label>
         </div>
       </div>
       <div class="battle-actions">
-        <button type="button" class="btn" id="fight-btn">Fight!</button>
+        <button type="button" class="btn" id="fight-btn" disabled>Fight!</button>
       </div>
       <div class="battle-log" id="battle-log">
-        <p class="log-placeholder">The battle has began... May the Force be with you!</p>
+        ${logsHtml}
       </div>
     </div>
   `;
