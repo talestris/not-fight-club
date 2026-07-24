@@ -13,7 +13,7 @@ export class GameScreens {
 export class GameApp {
   constructor() {
     this.appContainer = document.querySelector("#app");
-    this.SoundManager = new SoundManager();
+    this.soundManager = new SoundManager();
 
     const savedState = localStorage.getItem("talestris_not_fight_club_state");
 
@@ -110,30 +110,30 @@ export class GameApp {
       nav.id = "global-nav";
       nav.className = "menu";
       nav.innerHTML = `
+        <button type="button" id="nav-mute-btn" class="btn mute-btn">
+          ${this.player.isMuted ? "🔇 Sound: OFF" : "🔊 Sound: ON"}
+        </button>
         <div class="menu-btns">
           <button type="button" id="nav-home-btn" class="btn">Home</button>
           <button type="button" id="nav-char-btn" class="btn">Character</button>
           <button type="button" id="nav-settings-btn" class="btn">Settings</button>
         </div>
-        <button type="button" id="nav-mute-btn" class="btn mute-btn">
-          ${this.player.isMuted ? "🔇 Sound: OFF" : "🔊 Sound: ON"}
-        </button>
       `;
 
-      const muteBtn = document.querySelector("#nav-mute-btn");
+      this.appContainer.prepend(nav);
+
+      const muteBtn = nav.querySelector("#nav-mute-btn");
       muteBtn.addEventListener("click", () => {
         this.player.isMuted = !this.player.isMuted;
 
         if (this.currentScreen === GameScreens.battle) {
-          this.SoundManager.playMusic(this.player.isMuted);
+          this.soundManager.playMusic(this.player.isMuted);
           muteBtn.innerHTML = this.player.isMuted
             ? "🔇 Sound: OFF"
             : "🔊 Sound: ON";
           this.saveToStorage();
         }
       });
-
-      this.appContainer.prepend(nav);
 
       document.querySelector("#nav-home-btn").addEventListener("click", () => {
         this.dispatch("go_home");
@@ -231,14 +231,14 @@ export class GameApp {
 
     if (this.player.currentHp <= 0 || enemy.currentHp <= 0) {
       if (this.player.currentHp <= 0 && enemy.currentHp <= 0) {
-        this.SoundManager.playEffect("src/assets/sounds/main-theme.mp3");
+        this.soundManager.playEffect("main-theme", this.player.isMuted);
       } else if (this.player.currentHp <= 0) {
         this.player.losses += 1;
-        this.SoundManager.stopMusic();
-        this.SoundManager.playEffect("src/assets/sounds/lack-of-faith.mp3");
+        this.soundManager.stopMusic();
+        this.soundManager.playEffect("loss", this.player.isMuted);
       } else {
         this.player.wins += 1;
-        this.SoundManager.playEffect("src/assets/sounds/unlimited-power.mp3");
+        this.soundManager.playEffect("win", this.player.isMuted);
       }
 
       this.currentOpponent = null;
@@ -278,8 +278,7 @@ export class GameApp {
         const randomIndex = Math.floor(Math.random() * enemies.length);
         const selectedEnemy = enemies[randomIndex];
 
-        this.SoundManager.playMusic(this.player.isMuted);
-        this.dispatch("start_battle");
+        this.soundManager.playMusic(this.player.isMuted);
 
         this.currentOpponent = {
           name: selectedEnemy.name,

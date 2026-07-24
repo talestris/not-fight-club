@@ -79,7 +79,7 @@ export const screens = {
 
     const logsHtml =
       state.battleLogData.length === 0
-        ? `<p class="log-placeholder">The battle has began... May the Force be with you!</p>`
+        ? `<p class="log-placeholder">The battle has begun... May the Force be with you!</p>`
         : state.battleLogData
             .map((log) => {
               let statusText = "";

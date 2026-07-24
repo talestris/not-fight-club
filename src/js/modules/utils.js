@@ -3,11 +3,14 @@ export class SoundManager {
     this.sounds = {
       lightsaber: new Audio("src/assets/sounds/lightsaber.mp3"),
       blaster: new Audio("src/assets/sounds/blaster.mp3"),
-      blaster_heavy: new Audio("src/assets/sounds/heavy-blaster-shot.mp3"),
+      blaster_heavy: new Audio("src/assets/sounds/heavy-blaster-shot.wav"),
       palpatin: new Audio("src/assets/sounds/palpatin.mp3"),
+      main_theme: new Audio("src/assets/sounds/main_theme.mp3"),
+      loss: new Audio("src/assets/sounds/lack-of-faith.mp3"),
+      win: new Audio("src/assets/sounds/unlimited_power.mp3"),
     };
 
-    this.bgMusic = new Audio("src/assets/sounds/imperial-march");
+    this.bgMusic = new Audio("src/assets/sounds/imperial-march.mp3");
     this.bgMusic.loop = true;
     this.bgMusic.volume = 0.3;
   }
