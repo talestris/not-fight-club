@@ -1,6 +1,9 @@
 @use 'normalize';
-@use 'base' as *;
 @use 'variables' as *;
+@use 'mixins' as *;
+@use 'base' as *;
+
+
 
 @font-face {
     font-family: "Montserrat";
@@ -24,29 +27,6 @@
         display: none;
     }
 
-    .avatar-card {
-        background: $color-black;
-        border: 0.188rem solid $color-gray;
-        border-radius: 0.5rem;
-        padding: 0.625rem;
-        text-align: center;
-        transition: all 0.3s ease;
-
-        img {
-            width: 18rem;
-            height: 30rem;
-            object-fit: cover;
-            border: 0.188rem solid transparent;
-            border-radius: 0.5rem;
-        }
-
-        span {
-            display: block;
-            color: $color-gray-light;
-            font-size: 0.75rem;
-        }
-    }
-
     input[type="radio"]:checked+.avatar-card {
         background: #1a2925;
         border-color: $color-neon-green;
@@ -63,8 +43,73 @@
     }
 }
 
+.battle-screen {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .arena {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        padding-top: 3rem;
+
+        .fighter {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    }
+}
+
+.battle-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    max-width: 30rem;
+    width: 100%;
+
+    .zones {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        // max-width: 13rem;
+        //width: 100%;
+
+        .zones-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            max-width: 10rem;
+            width: 100%;
+        }
+    }
+}
+
+.title-zones {
+    @include text-style($font, 1.5rem, $weight: bold);
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    align-items: center;
+    padding: 0.5rem 1rem;
+}
+
+.hp-bar-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 0;
+}
+
 .battle-log {
-    background: $color-black;
+    background: $color-gray-light;
     max-height: 12.5rem;
     border: 0.063rem solid $color-gray-brown;
     border-radius: 0.25rem;
@@ -89,5 +134,35 @@
 }
 
 .log-who {
+    @include text-style($font, bold);
+    color: $color-neon-green;
+}
 
+.log-whom {
+    @include text-style($font, bold);
+    color: $color-orange;
+}
+
+.log-zone {
+    color: $color-yellow;
+}
+
+.log-damage {
+    @include text-style($font, bold);
+    background: $color-gray-brown;
+    color: $color-white;
+    padding: 0 0.25rem;
+    border-radius: 0.188rem;
+}
+
+.log-crit {
+    @include text-style($font, bold);
+    text-transform: uppercase;
+    color: $color-red;
+    animation: blink 1s infinite;
+}
+
+.log-blocked {
+    @include text-style($font, italic);
+    color: $color-gray-3;
 }

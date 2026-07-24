@@ -29,6 +29,8 @@ export class GameApp {
         losses: 0,
         maxHp: 100,
         currentHp: 100,
+        attackPower: 25,
+        isMuted: false,
       };
       this.currentOpponent = null;
       this.currentScreen = GameScreens.registration;
@@ -295,17 +297,19 @@ export class GameApp {
 
     if (this.currentScreen === GameScreens.battle) {
       const fightBtn = document.querySelector("#fight-btn");
-      const attackInputs = document.querySelectorAll('input[name="attack-zone');
+      const attackInputs = document.querySelectorAll(
+        'input[name="attack-zone"]',
+      );
       const defenseInputs = document.querySelectorAll(
-        'input[name="defense-zone',
+        'input[name="defense-zone"]',
       );
       const updateInputsState = () => {
         this.roundSelection.attack = Array.from(attackInputs)
-          .filter(i >= i.checked)
-          .map(i >= i.value);
+          .filter((i) => i.checked)
+          .map((i) => i.value);
         this.roundSelection.defense = Array.from(defenseInputs)
-          .filter(i >= i.checked)
-          .map(i >= i.value);
+          .filter((i) => i.checked)
+          .map((i) => i.value);
 
         if (
           this.roundSelection.attack.length === 1 &&
@@ -325,7 +329,7 @@ export class GameApp {
       );
 
       fightBtn.addEventListener("click", () => {
-        this.processTurn;
+        this.processTurn();
       });
     }
   }

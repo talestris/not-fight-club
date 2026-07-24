@@ -6,7 +6,7 @@ import { enemies } from "./characters";
 export const screens = {
   registration: () => `
     <div class="screen start-screen">
-      <h1>Not a fight club: Star Wars Edition</h1>
+      <h1 class="title-main">Not a fight club: Star Wars Edition</h1>
       <form class="form reg-form" id="reg-form">
         <label for="username">Choose your name:</label>
         <input type="text" id="username" placeholder="Leia Organa" required maxlength="20">
@@ -17,7 +17,7 @@ export const screens = {
 
   home: (state) => `
     <div class="screen home-screen">
-      <h2>Rebel Command Center</h2>
+      <h2 class="subtitle">Rebel Command Center</h2>
       <div class="player-profile">
         <img class="menu-avatar" alt="avatar" src="src/assets/images/${state.player.avatarUrl}">
         <p class="welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
@@ -26,7 +26,7 @@ export const screens = {
         <p class="text">Wins: ${state.player.wins} | Losses: ${state.player.losses}</p>
       </div>
       <div class="main-actions">
-        <button type="button" id="start-battle-button" class="btn action-btn">Start the battle!</button>
+        <button type="button" id="start-battle-btn" class="btn action-btn">Start the battle!</button>
       </div>
     </div>
   `,
@@ -49,7 +49,7 @@ export const screens = {
       .join("");
     return `
       <div class="screen character-screen">
-        <h2>Choose your avatar</h2>
+        <h2 class="subtitle">Choose your avatar</h2>
         <form class="form avatar-form" id="avatar-form">
           <div class="avatars">${avatarsHtml}</div>
           <button type="submit" class="btn save-btn">Save Avatar</button>
@@ -60,14 +60,12 @@ export const screens = {
 
   settings: (state) => `
       <div class="screen settings-screen">
-        <h2>Profile configuration</h2>
+        <h2 class="subtitle">Profile configuration</h2>
         <form class="form rename-form" id="rename-form">
           <div class="input-group">
             <label for="rename">Your name:</label>
             <input type="text" id="rename" value="${state.player.name}" required maxlength="20">
           </div>
-          <h3>Choose your avatar:</h3>
-          <div class="avatars">${avatarsHtml}</div>
           <button type="submit" class="btn rename-btn">Save Profile</button>
         </form>
       </div>
@@ -86,7 +84,7 @@ export const screens = {
             .map((log) => {
               let statusText = "";
               if (log.isCrit)
-                statusText = `<span lass="log-crit">CRITICAL DAMAGE!</span>`;
+                statusText = `<span class="log-crit">CRITICAL DAMAGE!</span>`;
               else if (log.isBlocked)
                 statusText = `<span class="log-blocked">(BLOCKED)</span>`;
 
@@ -105,43 +103,50 @@ export const screens = {
     <div class="screen battle-screen">
       <div class="arena">
         <div class="fighter player-side">
-          <h3>${player.name}</h3>
-          <img src="src/assets/images/${player.avatarUrl}" alt="player">
+          <h3 class="char-name">${player.name}</h3>
+          <div class="avatar-card">
+            <img src="src/assets/images/${player.avatarUrl}" alt="player">
+          </div>
           <div class="hp-bar-container">
             <div class="hp-bar" style="width: ${playerHpPercent}%"></div>
             <span class="hp-txt">${player.currentHp} / ${player.maxHp} HP</span>
           </div>
         </div>
+      <div class="battle-controls">
         <div class="vs-label">VS</div>
+        <div class="zones">
+          <div class="zones-list">
+            <h4 class="title-zones">Select <strong>2</strong> Defense Zones</h4>
+            <label class="zone-item"><input type="checkbox" name="defense-zone" value="head" required> Head</label>
+            <label class="zone-item"><input type="checkbox" name="defense-zone" value="neck" required> Neck</label>
+            <label class="zone-item"><input type="checkbox" name="defense-zone" value="chest" required> Chest</label>
+            <label class="zone-item"><input type="checkbox" name="defense-zone" value="belly" required> Belly</label>
+            <label class="zone-item"><input type="checkbox" name="defense-zone" value="legs" required> Legs</label>
+          </div>
+          <div class="zones-list">
+            <h4 class="title-zones">Select <strong> 1 </strong> Attack Zone</h4>
+            <label class="zone-item"><input type="radio" name="attack-zone" value="head" required> Head</label>
+            <label class="zone-item"><input type="radio" name="attack-zone" value="neck" required> Neck</label>
+            <label class="zone-item"><input type="radio" name="attack-zone" value="chest" required> Chest</label>
+            <label class="zone-item"><input type="radio" name="attack-zone" value="belly" required> Belly</label>
+            <label class="zone-item"><input type="radio" name="attack-zone" value="legs" required> Legs</label>
+          </div>
+        </div>
+        <button type="button" class="btn" id="fight-btn" disabled>Fight!</button>
+      </div>
         <div class="fighter enemy-side">
-          <h3>${enemy.name}</h3>
-          <img src="src/assets/images/${enemy.avatarUrl}" alt="enemy">
+          <h3 class="char-name">${enemy.name}</h3>
+          <div class="avatar-card">
+            <img src="src/assets/images/${enemy.avatarUrl}" alt="enemy">
+          </div>
           <div class="hp-bar-container">
             <div class="hp-bar" style="width: ${enemyHpPercent}%"></div>
             <span class="hp-txt">${enemy.currentHp} / ${enemy.maxHp} HP</span>
           </div>
         </div>
       </div>
-      <div class="battle-controls">
-        <div class="zones">
-          <h4>Select 1 Attack Zone</h4>
-          <label class="zone-item"><input type="radio" name="attack-zone" value="head" required> Head</label>
-          <label class="zone-item"><input type="radio" name="attack-zone" value="neck" required> Head</label>
-          <label class="zone-item"><input type="radio" name="attack-zone" value="chest" required> Head</label>
-          <label class="zone-item"><input type="radio" name="attack-zone" value="belly" required> Head</label>
-          <label class="zone-item"><input type="radio" name="attack-zone" value="legs" required> Head</label>
-        </div>
-        <div class="zones">
-          <h4>Select 2 Defense Zones</h4>
-          <label class="zone-item"><input type="checkbox" name="defense-zone" value="head" required> Head</label>
-          <label class="zone-item"><input type="checkbox" name="defense-zone" value="neck" required> Head</label>
-          <label class="zone-item"><input type="checkbox" name="defense-zone" value="chest" required> Head</label>
-          <label class="zone-item"><input type="checkbox" name="defense-zone" value="belly" required> Head</label>
-          <label class="zone-item"><input type="checkbox" name="defense-zone" value="legs" required> Head</label>
-        </div>
-      </div>
       <div class="battle-actions">
-        <button type="button" class="btn" id="fight-btn" disabled>Fight!</button>
+
       </div>
       <div class="battle-log" id="battle-log">
         ${logsHtml}
