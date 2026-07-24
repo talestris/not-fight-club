@@ -4,6 +4,7 @@ import { enemies } from "./characters";
 export class GameScreens {
   static registration = "registration";
   static home = "home";
+  static character = "character";
   static settings = "settings";
   static battle = "battle";
 }
@@ -12,24 +13,44 @@ export class GameApp {
   constructor() {
     this.appContainer = document.querySelector("#app");
 
-    this.player = {
-      name: "",
-      avatarUrl: "default-avatar.webp",
-      wins: 0,
-      losses: 0,
-      maxHp: 100,
-      currentHp: 100,
+    const savedState = localStorage.getItem("talestris_not_fight_club_state");
+
+    if (savedState) {
+      const parsed = JSON.parse(savedState);
+      this.player = parsed.player;
+      this.currentOpponent = parsed.currentOpponent;
+      this.currentScreen = parsed.currentScreen;
+      this.battleLogData = parsed.battleLogData || [];
+    } else {
+      this.player = {
+        name: "",
+        avatarUrl: "princess-leia.webp",
+        wins: 0,
+        losses: 0,
+        maxHp: 100,
+        currentHp: 100,
+      };
+      this.currentOpponent = null;
+      this.currentScreen = GameScreens.registration;
+      this.battleLogData = [];
+    }
+
+    this.roundSelection = {
+      attack: [],
+      defense: [],
     };
 
-    this.currentOpponent = null;
-    this.currentScreen = GameScreens.registration;
-
     this.transitions = {
-      [GameScreens.registration]: { submit_name: GameScreens.settings },
+      [GameScreens.registration]: { submit_name: GameScreens.home },
       [GameScreens.home]: {
+        go_character: GameScreens.character,
         go_settings: GameScreens.settings,
         start_battle: GameScreens.battle,
+      },
+      [GameScreens.character]: {
+        save_character: GameScreens.home,
         go_home: GameScreens.home,
+        start_battle: GameScreens.battle,
       },
       [GameScreens.settings]: {
         save_settings: GameScreens.home,
@@ -37,25 +58,38 @@ export class GameApp {
         start_battle: GameScreens.battle,
       },
       [GameScreens.battle]: {
-        exit_battle: GameScreens.home,
+        finish_battle: GameScreens.home,
         go_home: GameScreens.home,
         go_settings: GameScreens.settings,
       },
     };
   }
 
+  saveToStorage() {
+    localStorage.setItem(
+      "talestris_not_fight_club_state",
+      JSON.stringify({
+        player: this.player,
+        currentOpponent: this.currentOpponent,
+        currentScreen: this.currentScreen,
+        battleLogData: this.battleLogData,
+      }),
+    );
+  }
+
   dispatch(event, payload = null) {
     const nextScreen = this.transitions[this.currentScreen]?.[event];
 
     if (nextScreen) {
-      if (payload && payload.playerName) {
-        this.player.name = payload.playerName;
-      }
-      if (payload && payload.avatarUrl) {
-        this.player.avatarUrl = payload.avatarUrl;
+      if (payload) {
+        if (payload.playerName !== undefined)
+          this.player.name = payload.playerName;
+        if (payload.avatarUrl !== undefined)
+          this.player.avatarUrl = payload.avatarUrl;
       }
 
       this.currentScreen = nextScreen;
+      this.saveToStorage();
       this.render();
     } else {
       console.warn(
@@ -74,32 +108,127 @@ export class GameApp {
       nav.innerHTML = `
         <div class="menu-btns">
           <button type="button" id="nav-home-btn" class="btn">Home</button>
+          <button type="button" id="nav-char-btn" class="btn">Character</button>
           <button type="button" id="nav-settings-btn" class="btn">Settings</button>
         </div>
       `;
-
-      const navHomeBtn = document.querySelector("#nav-home-btn");
-      const navSettingsBtn = document.querySelector("#nav-settings-btn");
-
       this.appContainer.prepend(nav);
 
-      navHomeBtn.addEventListener("click", () => {
+      document.querySelector("#nav-home-btn").addEventListener("click", () => {
         this.dispatch("go_home");
       });
 
-      navSettingsBtn.addEventListener("click", () => {
-        this.dispatch("go_settings");
+      document.querySelector("#nav-char-btn").addEventListener("click", () => {
+        this.dispatch("go_character");
       });
+
+      document
+        .querySelector("#nav-settings-btn")
+        .addEventListener("click", () => {
+          this.dispatch("go_settings");
+        });
     }
 
-    if (this.currentScreen === GameScreens.registration) {
+    if (
+      this.currentScreen === GameScreens.registration ||
+      this.currentScreen === GameScreens.battle
+    ) {
       nav.style.display = "none";
     } else {
       nav.style.display = "flex";
     }
   }
 
+  getRandomZones(zones, count) {
+    const shuffled = [...zones].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  }
+
+  processTurn() {
+    const zones = ["head", "neck", "chest", "belly", "legs"];
+    const enemy = this.currentOpponent;
+
+    const enemyAttacks = this.getRandomZones(zones, enemy.attackZoneCount);
+    const enemyDefenses = this.getRandomZones(zones, enemy.defenseZonesCount);
+
+    const playerAttacks = this.roundSelection.attack;
+    const playerDefenses = this.roundSelection.defense;
+
+    let turnLogs = [];
+
+    playerAttacks.forEach((zone) => {
+      const isBlocked = enemyDefenses.includes(zone);
+      const isCrit = Math.random() < 0.2;
+      let damageDealt = 0;
+
+      if (isCrit) {
+        damageDealt = Math.round(this.player.attackPower * 1.5);
+      } else if (!isBlocked) {
+        damageDealt = this.player.attackPower;
+      }
+
+      enemy.currentHp -= damageDealt;
+      if (enemy.currentHp < 0) enemy.currentHp = 0;
+
+      turnLogs.push({
+        who: this.player.name,
+        whom: enemy.name,
+        zone: zone,
+        damage: damageDealt,
+        isCrit: isCrit,
+        isBlocked: isBlocked && !isCrit,
+        isPlayer: true,
+      });
+    });
+
+    enemyAttacks.forEach((zone) => {
+      const isBlocked = playerDefenses.includes(zone);
+      const isCrit = Math.random() < 0.2;
+      let damageDealt = 0;
+
+      if (isCrit) {
+        damageDealt = Math.round(enemy.attackPower * 1.5);
+      } else if (!isBlocked) {
+        damageDealt = enemy.attackPower;
+      }
+
+      this.player.currentHp -= damageDealt;
+      if (this.player.currentHp < 0) this.player.currentHp = 0;
+
+      turnLogs.push({
+        who: enemy.name,
+        whom: this.player.name,
+        zone: zone,
+        damage: damageDealt,
+        isCrit: isCrit,
+        isBlocked: isBlocked && !isCrit,
+        isPlayer: false,
+      });
+    });
+
+    this.battleLogData = [...turnLogs, ...this.battleLogData];
+
+    if (this.player.currentHp <= 0 || enemy.currentHp <= 0) {
+      if (this.player.currentHp <= 0 && enemy.currentHp <= 0) {
+        //ничья
+      } else if (this.player.currentHp <= 0) {
+        this.player.losses += 1;
+      } else {
+        this.player.wins += 1;
+      }
+
+      this.currentOpponent = null;
+      this.dispatch("finish_battle");
+      return;
+    }
+    this.roundSelection = { attack: [], defense: [] };
+    this.saveToStorage();
+    this.render();
+  }
+
   render() {
+    this.initNavigation();
+
     let screenContainer = document.querySelector("#screen-content");
 
     if (!screenContainer) {
@@ -132,11 +261,26 @@ export class GameApp {
           maxHp: selectedEnemy.maxHp,
           attackPower: selectedEnemy.attackPower,
           defensePower: selectedEnemy.defensePower,
+          attackZoneCount: selectedEnemy.attackZoneCount,
+          defenseZonesCount: selectedEnemy.defenseZonesCount,
         };
 
         this.player.currentHp = this.player.maxHp;
+        this.battleLogData = [];
+        this.roundSelection = { attack: [], defense: [] };
 
         this.dispatch("start_battle");
+      });
+    }
+
+    if (this.currentScreen === GameScreens.character) {
+      const form = document.querySelector("#avatar-form");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selectedAvatar = document.querySelector(
+          'input[name="player-avatar"]:checked',
+        ).value;
+        this.dispatch("save_character", { avatarUrl: selectedAvatar });
       });
     }
 
@@ -145,18 +289,44 @@ export class GameApp {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const newName = document.querySelector("#rename").value;
-        const selectedAvatar = document.querySelector(
-          'input[name="player-avatar"]:checked',
-        ).value;
-        this.dispatch("save_settings", {
-          playerName: newName,
-          avatarUrl: selectedAvatar,
-        });
+        this.dispatch("save_settings", { playerName: newName });
       });
     }
 
     if (this.currentScreen === GameScreens.battle) {
-      document.querySelector;
+      const fightBtn = document.querySelector("#fight-btn");
+      const attackInputs = document.querySelectorAll('input[name="attack-zone');
+      const defenseInputs = document.querySelectorAll(
+        'input[name="defense-zone',
+      );
+      const updateInputsState = () => {
+        this.roundSelection.attack = Array.from(attackInputs)
+          .filter(i >= i.checked)
+          .map(i >= i.value);
+        this.roundSelection.defense = Array.from(defenseInputs)
+          .filter(i >= i.checked)
+          .map(i >= i.value);
+
+        if (
+          this.roundSelection.attack.length === 1 &&
+          this.roundSelection.defense.length === 2
+        ) {
+          fightBtn.removeAttribute("disabled");
+        } else {
+          fightBtn.setAttribute("disabled", "true");
+        }
+      };
+
+      attackInputs.forEach((input) =>
+        input.addEventListener("change", updateInputsState),
+      );
+      defenseInputs.forEach((input) =>
+        input.addEventListener("change", updateInputsState),
+      );
+
+      fightBtn.addEventListener("click", () => {
+        this.processTurn;
+      });
     }
   }
 }
