@@ -113,7 +113,7 @@ export class GameApp {
         <button type="button" id="nav-mute-btn" class="btn mute-btn">
           ${this.player.isMuted ? "🔇 Sound: OFF" : "🔊 Sound: ON"}
         </button>
-        <div class="menu-btns">
+        <div class="menu-btns" id="menu-btns">
           <button type="button" id="nav-home-btn" class="btn">Home</button>
           <button type="button" id="nav-char-btn" class="btn">Character</button>
           <button type="button" id="nav-settings-btn" class="btn">Settings</button>
@@ -121,19 +121,6 @@ export class GameApp {
       `;
 
       this.appContainer.prepend(nav);
-
-      const muteBtn = nav.querySelector("#nav-mute-btn");
-      muteBtn.addEventListener("click", () => {
-        this.player.isMuted = !this.player.isMuted;
-
-        if (this.currentScreen === GameScreens.battle) {
-          this.soundManager.playMusic(this.player.isMuted);
-          muteBtn.innerHTML = this.player.isMuted
-            ? "🔇 Sound: OFF"
-            : "🔊 Sound: ON";
-          this.saveToStorage();
-        }
-      });
 
       document.querySelector("#nav-home-btn").addEventListener("click", () => {
         this.dispatch("go_home");
@@ -150,13 +137,28 @@ export class GameApp {
         });
     }
 
-    if (
-      this.currentScreen === GameScreens.registration ||
-      this.currentScreen === GameScreens.battle
-    ) {
+    const menuBtns = nav.querySelector("#menu-btns");
+    const muteBtn = nav.querySelector("#nav-mute-btn");
+
+    muteBtn.addEventListener("click", () => {
+      this.player.isMuted = !this.player.isMuted;
+      this.soundManager.playMusic(this.player.isMuted);
+      muteBtn.innerHTML = this.player.isMuted
+        ? "🔇 Sound: OFF"
+        : "🔊 Sound: ON";
+      this.saveToStorage();
+    });
+
+    if (this.currentScreen === GameScreens.registration) {
       nav.style.display = "none";
+    } else if (this.currentScreen === GameScreens.battle) {
+      nav.style.display = "flex";
+      menuBtns.style.display = "none";
+      muteBtn.style.display = "inline-flex";
     } else {
       nav.style.display = "flex";
+      menuBtns.style.display = "flex";
+      muteBtn.style.display = "inline-flex";
     }
   }
 

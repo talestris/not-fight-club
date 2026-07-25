@@ -15,6 +15,16 @@
 
 //.start-screen {}
 
+.reg-form {
+    input[type="text"] {
+        max-width: 25rem;
+        width: 100%;
+        padding: 0.8rem 1rem;
+        font-size: 1.2rem;
+        border-radius: 0.5rem;
+    }
+}
+
 .player-profile {
     background: $color-black;
     border: 0.188rem solid $color-gray;
@@ -73,6 +83,9 @@
         align-items: center;
         gap: 2rem;
         padding-top: 3rem;
+        background: url('../assets/images/background1.webp');
+        background-size: cover;
+        background-repeat: no-repeat;
 
         .fighter {
             display: flex;
@@ -124,7 +137,7 @@
     padding: 1rem 0;
     width: 100%;
     height: 1.25rem;
-    background-color: $color-white;
+    background: transparent;
     overflow: hidden;
     position: relative;
     border-radius: 0.25rem;
