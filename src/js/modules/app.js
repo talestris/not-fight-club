@@ -1,5 +1,5 @@
 import { screens } from "./screens";
-import { enemies } from "./characters";
+import { enemies, heroes } from "./characters";
 import { SoundManager } from "./utils";
 
 export class GameScreens {
@@ -53,18 +53,18 @@ export class GameApp {
       },
       [GameScreens.character]: {
         save_character: GameScreens.home,
+        go_settings: GameScreens.settings,
         go_home: GameScreens.home,
         start_battle: GameScreens.battle,
       },
       [GameScreens.settings]: {
         save_settings: GameScreens.home,
         go_home: GameScreens.home,
+        go_character: GameScreens.character,
         start_battle: GameScreens.battle,
       },
       [GameScreens.battle]: {
         finish_battle: GameScreens.home,
-        go_home: GameScreens.home,
-        go_settings: GameScreens.settings,
       },
     };
   }
@@ -171,6 +171,13 @@ export class GameApp {
     const zones = ["head", "neck", "chest", "belly", "legs"];
     const enemy = this.currentOpponent;
 
+    const playerAvatar = this.player.avatarUrl;
+
+    const currentHeroData = heroes.find((hero) =>
+      playerAvatar.includes(hero.avatarUrl),
+    );
+    const playerSound = currentHeroData ? currentHeroData.sound : "blaster";
+
     const enemyAttacks = this.getRandomZones(zones, enemy.attackZoneCount);
     const enemyDefenses = this.getRandomZones(zones, enemy.defenseZonesCount);
 
@@ -192,6 +199,8 @@ export class GameApp {
 
       enemy.currentHp -= damageDealt;
       if (enemy.currentHp < 0) enemy.currentHp = 0;
+
+      this.soundManager.playEffect(playerSound, this.player.isMuted);
 
       turnLogs.push({
         who: this.player.name,
@@ -218,6 +227,8 @@ export class GameApp {
       this.player.currentHp -= damageDealt;
       if (this.player.currentHp < 0) this.player.currentHp = 0;
 
+      this.soundManager.playEffect(enemy.sound, this.player.isMuted);
+
       turnLogs.push({
         who: enemy.name,
         whom: this.player.name,
@@ -232,11 +243,13 @@ export class GameApp {
     this.battleLogData = [...turnLogs, ...this.battleLogData];
 
     if (this.player.currentHp <= 0 || enemy.currentHp <= 0) {
+      this.soundManager.stopAllEffects();
+      this.soundManager.stopMusic();
+
       if (this.player.currentHp <= 0 && enemy.currentHp <= 0) {
-        this.soundManager.playEffect("main-theme", this.player.isMuted);
+        this.soundManager.playEffect("main_theme", this.player.isMuted);
       } else if (this.player.currentHp <= 0) {
         this.player.losses += 1;
-        this.soundManager.stopMusic();
         this.soundManager.playEffect("loss", this.player.isMuted);
       } else {
         this.player.wins += 1;
@@ -244,10 +257,13 @@ export class GameApp {
       }
 
       this.currentOpponent = null;
-      this.dispatch("finish_battle");
+      setTimeout(() => {
+        this.dispatch("finish_battle");
+      }, 2500);
+
       return;
     }
-    this.roundSelection = { attack: [], defense: [] };
+    //this.roundSelection = { attack: [], defense: [] };
     this.saveToStorage();
     this.render();
   }
@@ -277,8 +293,12 @@ export class GameApp {
     if (this.currentScreen === GameScreens.home) {
       const startBattleBtn = document.querySelector("#start-battle-btn");
       startBattleBtn.addEventListener("click", () => {
-        const randomIndex = Math.floor(Math.random() * enemies.length);
-        const selectedEnemy = enemies[randomIndex];
+
+let randomIndex;
+let selectedEnemy;
+
+        //const randomIndex = Math.floor(Math.random() * enemies.length);
+        //const selectedEnemy = enemies[randomIndex];
 
         this.soundManager.playMusic(this.player.isMuted);
 
@@ -291,6 +311,7 @@ export class GameApp {
           defensePower: selectedEnemy.defensePower,
           attackZoneCount: selectedEnemy.attackZoneCount,
           defenseZonesCount: selectedEnemy.defenseZonesCount,
+          sound: selectedEnemy.sound,
         };
 
         this.player.currentHp = this.player.maxHp;
@@ -329,10 +350,33 @@ export class GameApp {
       const defenseInputs = document.querySelectorAll(
         'input[name="defense-zone"]',
       );
-      const updateInputsState = () => {
+
+      if (!this.player.isMuted) {
+        const startMusicOnFirstClick = () => {
+          this.soundManager.playMusic(this.player.isMuted);
+          window.removeEventListener("click", startMusicOnFirstClick);
+        };
+        window.addEventListener("click", startMusicOnFirstClick);
+      }
+
+      const updateInputsState = (e) => {
+        const checkedDefense = Array.from(defenseInputs).filter(
+          (i) => i.checked,
+        );
+
+        if (
+          e &&
+          e.target.name === "defense-zone" &&
+          checkedDefense.length > 2
+        ) {
+          e.target.checked = false;
+          return;
+        }
+
         this.roundSelection.attack = Array.from(attackInputs)
           .filter((i) => i.checked)
           .map((i) => i.value);
+
         this.roundSelection.defense = Array.from(defenseInputs)
           .filter((i) => i.checked)
           .map((i) => i.value);
@@ -348,11 +392,13 @@ export class GameApp {
       };
 
       attackInputs.forEach((input) =>
-        input.addEventListener("change", updateInputsState),
+        input.addEventListener("change", (e) => updateInputsState(e)),
       );
       defenseInputs.forEach((input) =>
-        input.addEventListener("change", updateInputsState),
+        input.addEventListener("change", (e) => updateInputsState(e)),
       );
+
+      updateInputsState();
 
       fightBtn.addEventListener("click", () => {
         this.processTurn();

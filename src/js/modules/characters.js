@@ -32,8 +32,8 @@ export const heroes = [
     25,
     0,
   ),
-  new Character("Padme Amidala", "hero", "padme.webp", "blaster_heavy", 25, 0),
-  new Character("Chewbacca", "hero", "chewbacca.webp", "blaster", 25, 0),
+  new Character("Padme Amidala", "hero", "padme.webp", "blaster", 25, 0),
+  new Character("Chewbacca", "hero", "chewbacca.webp", "roar", 25, 0),
 ];
 
 export const enemies = [
@@ -71,7 +71,7 @@ export const enemies = [
     "Jabba The Hutt",
     "enemy",
     "jabba.webp",
-    "jabba-blaster",
+    "jabba_blaster",
     25,
     0,
     1,

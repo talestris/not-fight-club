@@ -1,7 +1,20 @@
 @use 'variables' as *;
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html {
     scroll-behavior: smooth;
+    user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+    user-select: text;
 }
 
 body,
@@ -10,12 +23,17 @@ html {
     padding: 0;
 }
 
-#app {
-    padding: 2rem 1rem;
-    min-height: 100vh;
-    width: 100%;
+body {
     overflow: hidden;
-    //background: url('../assets/images/background1.webp');
+    height: 100vh;
+}
+
+#app {
+    padding: 1rem 0.5rem;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background: linear-gradient(rgba(17, 17, 17, 0.75), rgba(17, 17, 17, 0.75)), url('../assets/images/background.webp') center/cover no-repeat;
 }
 
 .menu {
@@ -38,8 +56,8 @@ img {
     transition: all 0.3s ease;
 
     img {
-        width: 18rem;
-        height: 30rem;
+        width: 8rem;
+        height: 12rem;
         object-fit: cover;
         border: 0.188rem solid transparent;
         border-radius: 0.5rem;
@@ -54,6 +72,9 @@ img {
 
 .btn {
     display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     font-size: 1.5rem;
     background-color: $color-black;
     color: $color-neon-green;
@@ -61,6 +82,7 @@ img {
     border-radius: 0.5rem;
     padding: 0.5rem 1.5rem;
     box-shadow: 0 0.063rem 0.563rem 0.125rem rgba(0, 255, 204, 0.5);
+    user-select: none;
 }
 
 h1,
@@ -78,4 +100,8 @@ h4 {
     box-sizing: border-box;
     gap: 1rem;
     padding: 2rem 0;
+}
+
+.menu-btns {
+    gap: 1rem;
 }

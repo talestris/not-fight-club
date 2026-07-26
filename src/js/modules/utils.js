@@ -3,9 +3,11 @@ export class SoundManager {
     this.sounds = {
       lightsaber: new Audio("src/assets/sounds/lightsaber.mp3"),
       blaster: new Audio("src/assets/sounds/blaster.mp3"),
-      blaster_heavy: new Audio("src/assets/sounds/heavy-blaster-shot.wav"),
+      //blaster_heavy: new Audio("src/assets/sounds/heavy-blaster-shot.wav"),
       palpatin: new Audio("src/assets/sounds/palpatin.mp3"),
-      main_theme: new Audio("src/assets/sounds/main_theme.mp3"),
+      jabba_blaster: new Audio("src/assets/sounds/jabba-blaster.mp3"),
+      roar: new Audio("src/assets/sounds/roar-chewie.mp3"),
+      main_theme: new Audio("src/assets/sounds/main-theme.mp3"),
       loss: new Audio("src/assets/sounds/lack-of-faith.mp3"),
       win: new Audio("src/assets/sounds/unlimited_power.mp3"),
     };
@@ -17,10 +19,19 @@ export class SoundManager {
 
   playEffect(soundName, isMuted) {
     if (isMuted || !this.sounds[soundName]) return;
-    this.sounds[soundName].currentTime = 0;
-    this.sounds[soundName]
-      .play()
-      .catch((err) => console.log("Audio play blocked", err));
+
+    const sound = this.sounds[soundName];
+    sound.currentTime = 0;
+
+    const playPromise = sound.play();
+
+    if (playPromise !== undefined) {
+      playPromise.catch((err) => {
+        console.log(
+          `Audio ${soundName} status: interrupted or blocked safety.`,
+        );
+      });
+    }
   }
 
   playMusic(isMuted) {
@@ -36,5 +47,27 @@ export class SoundManager {
   stopMusic() {
     this.bgMusic.pause();
     this.bgMusic.currentTime = 0;
+  }
+
+  stopAllEffects() {
+    /*Object.values(this.sounds).forEach((sound) => {
+      sound.pause();
+      sound.currentTime = 0;
+    });*/
+    const battleSounds = [
+      "lightsaber",
+      "blaster",
+      "palpatin",
+      "jabba_blaster",
+      "roar",
+    ];
+
+    battleSounds.forEach((soundName) => {
+      const sound = this.sounds[soundName];
+      if (sound) {
+        sound.pause();
+        sound.currentTime = 0;
+      }
+    });
   }
 }
