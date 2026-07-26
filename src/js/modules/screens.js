@@ -33,7 +33,7 @@ export const screens = {
           <label class="avatar-option">
             <input type="radio" name="player-avatar" value="${hero.avatarUrl}" ${isChecked} required>
             <div class="avatar-card">
-              <img src="src/assets/images/${hero.avatarUrl}" alt="${hero.name}">
+              <img src="/images/${hero.avatarUrl}" alt="${hero.name}">
               <span class="text">${hero.name}</span>
             </div>
           </label>
@@ -44,7 +44,7 @@ export const screens = {
       <div class="screen character-screen">
         <h2 class="subtitle">Character Profile</h2>
         <div class="character-profile">
-          <img class="menu-avatar" alt="avatar" src="src/assets/images/${state.player.avatarUrl}">
+          <img class="menu-avatar" alt="avatar" src="/images/${state.player.avatarUrl}">
           <p class="text welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
         </div>
         <div class="player-stats">
@@ -108,7 +108,7 @@ export const screens = {
         <div class="fighter player-side">
           <h3 class="char-name">${player.name}</h3>
           <div class="avatar-card">
-            <img src="src/assets/images/${player.avatarUrl}" alt="player">
+            <img src="/images/${player.avatarUrl}" alt="player">
           </div>
           <div class="hp">
             <div class="hp-bar-container">
@@ -172,7 +172,7 @@ export const screens = {
         <div class="fighter enemy-side">
           <h3 class="char-name">${enemy.name}</h3>
           <div class="avatar-card">
-            <img src="src/assets/images/${enemy.avatarUrl}" alt="enemy">
+            <img src="/images/${enemy.avatarUrl}" alt="enemy">
           </div>
           <div class="hp">
             <div class="hp-bar-container">
