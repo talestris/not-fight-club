@@ -158,7 +158,7 @@ export class GameApp {
     } else {
       nav.style.display = "flex";
       menuBtns.style.display = "flex";
-      muteBtn.style.display = "inline-flex";
+      muteBtn.style.display = "none";
     }
   }
 
@@ -278,8 +278,14 @@ export class GameApp {
 
       this.currentOpponent = null;
       setTimeout(() => {
+        this.soundManager.stopMusic();
+        Object.values(this.soundManager.sounds).forEach((sound) => {
+          sound.pause();
+          sound.currentTime = 0;
+        });
+
         this.dispatch("finish_battle");
-      }, 3000);
+      }, 7000);
 
       return;
     }
