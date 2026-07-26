@@ -45,7 +45,7 @@ export const screens = {
         <h2 class="subtitle">Character Profile</h2>
         <div class="character-profile">
           <img class="menu-avatar" alt="avatar" src="src/assets/images/${state.player.avatarUrl}">
-          <p class="welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
+          <p class="text welcome-text">Welcome, <strong>${state.player.name}</strong>!</p>
         </div>
         <div class="player-stats">
           <p class="text">Wins: ${state.player.wins} | Losses: ${state.player.losses}</p>
@@ -118,7 +118,7 @@ export const screens = {
           </div>
         </div>
       <div class="battle-controls">
-        <div class="vs-label">VS</div>
+        <div class="subtitle vs-label">VS</div>
         <div class="zones">
           <div class="zones-list">
             <h4 class="title-zones">Select <strong>2</strong> Defense Zones</h4>

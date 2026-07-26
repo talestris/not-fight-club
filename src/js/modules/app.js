@@ -246,12 +246,32 @@ export class GameApp {
       this.soundManager.stopAllEffects();
       this.soundManager.stopMusic();
 
+      const vsLabel = document.querySelector(".vs-label");
+
       if (this.player.currentHp <= 0 && enemy.currentHp <= 0) {
+        if (vsLabel) {
+          vsLabel.innerHTML = "<span class='log-crit'>IT'S A DRAW!</span>";
+        }
+
+        this.battleLogData.unshift({
+          who: "SYSTEM",
+          whom: "GALAXY",
+          zone: "arena",
+          damage: 0,
+          isCrit: true,
+          isBlocked: false,
+          isPlayer: true,
+        });
+
         this.soundManager.playEffect("main_theme", this.player.isMuted);
       } else if (this.player.currentHp <= 0) {
+        if (vsLabel)
+          vsLabel.innerHTML = "<span class='log-whom'>DEFEAT...</span>";
         this.player.losses += 1;
         this.soundManager.playEffect("loss", this.player.isMuted);
       } else {
+        if (vsLabel)
+          vsLabel.innerHTML = "<span class='log-who'>VICTORY!</span>";
         this.player.wins += 1;
         this.soundManager.playEffect("win", this.player.isMuted);
       }
@@ -259,7 +279,7 @@ export class GameApp {
       this.currentOpponent = null;
       setTimeout(() => {
         this.dispatch("finish_battle");
-      }, 2500);
+      }, 3000);
 
       return;
     }
@@ -285,7 +305,14 @@ export class GameApp {
       const form = document.querySelector("#reg-form");
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const inputName = document.querySelector("#username").value;
+        const inputRaw = document.querySelector("#username").value;
+
+        let inputName = inputRaw.trim();
+
+        if (inputName === "") {
+          inputName = "Rebel Soldier";
+        }
+
         this.dispatch("submit_name", { playerName: inputName });
       });
     }
@@ -293,12 +320,18 @@ export class GameApp {
     if (this.currentScreen === GameScreens.home) {
       const startBattleBtn = document.querySelector("#start-battle-btn");
       startBattleBtn.addEventListener("click", () => {
+        let randomIndex;
+        let selectedEnemy;
 
-let randomIndex;
-let selectedEnemy;
+        do {
+          randomIndex = Math.floor(Math.random() * enemies.length);
+          selectedEnemy = enemies[randomIndex];
+        } while (
+          this.lastOpponentName &&
+          selectedEnemy.name === this.lastOpponentName
+        );
 
-        //const randomIndex = Math.floor(Math.random() * enemies.length);
-        //const selectedEnemy = enemies[randomIndex];
+        this.lastOpponentName = selectedEnemy.name;
 
         this.soundManager.playMusic(this.player.isMuted);
 
@@ -337,7 +370,14 @@ let selectedEnemy;
       const form = document.querySelector("#rename-form");
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const newName = document.querySelector("#rename").value;
+        const inputRaw = document.querySelector("#rename").value;
+
+        let newName = inputRaw.trim();
+
+        if (newNameName === "") {
+          newNameName = "Rebel Soldier";
+        }
+
         this.dispatch("save_settings", { playerName: newName });
       });
     }

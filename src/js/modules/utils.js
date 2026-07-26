@@ -9,7 +9,7 @@ export class SoundManager {
       roar: new Audio("src/assets/sounds/roar-chewie.mp3"),
       main_theme: new Audio("src/assets/sounds/main-theme.mp3"),
       loss: new Audio("src/assets/sounds/lack-of-faith.mp3"),
-      win: new Audio("src/assets/sounds/unlimited_power.mp3"),
+      win: new Audio("src/assets/sounds/unlimited-power.mp3"),
     };
 
     this.bgMusic = new Audio("src/assets/sounds/imperial-march.mp3");
@@ -37,6 +37,11 @@ export class SoundManager {
   playMusic(isMuted) {
     if (isMuted) {
       this.bgMusic.pause();
+
+      Object.values(this.sounds).forEach((sound) => {
+        sound.pause();
+        sound.currentTime = 0;
+      });
     } else {
       this.bgMusic
         .play()
