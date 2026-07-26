@@ -380,8 +380,8 @@ export class GameApp {
 
         let newName = inputRaw.trim();
 
-        if (newNameName === "") {
-          newNameName = "Rebel Soldier";
+        if (newName === "") {
+          newName = "Rebel Soldier";
         }
 
         this.dispatch("save_settings", { playerName: newName });
